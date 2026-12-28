@@ -261,7 +261,7 @@
       '<div class="pred"><b style="color:' + col + '">' + g.pred + '</b><span>' + (st.nama ? esc(st.nama) : 'Siswa') + '</span><span>Skor ' + g.total + ' dari ' + g.max + '</span></div></div>' +
       '<div class="bars"' + ix(2) + '>' + bar('A · Pilihan Ganda', g.pg, pgM, '#1f8a8a') + bar('B · Benar/Salah', g.pgk, pgkM, '#e0741c') + bar('C · Uraian', g.ur, urM, '#7a4fb0') + '</div>' +
       (g.pend ? '<p class="note"' + ix(3) + '>Nilai sementara. ' + g.pend + ' bagian uraian menunggu penilaian guru, dihitung 0 dulu. Skor uraian bisa diubah di halaman pembahasan.</p>' : '<p class="note"' + ix(3) + '>Skor uraian memakai saran otomatis dan penilaian guru. Guru dapat mengubahnya di halaman pembahasan.</p>') +
-      '<div class="fin"' + ix(4) + '><button class="go" data-go="1">Lihat pembahasan</button><button class="btn2" data-act="copy">Salin hasil</button><button class="btn2 ghost" data-act="redo">Kerjakan ulang</button></div></div>' + foot(i);
+      '<div class="fin"' + ix(4) + '><button class="go" data-go="1">Lihat pembahasan</button><button class="btn2" data-act="copy">Salin hasil</button>' + (KIRIM ? '<button class="btn2" data-act="kirim">Kirim hasil ke guru</button>' : '') + '<button class="btn2 ghost" data-act="redo">Kerjakan ulang</button></div></div>' + foot(i);
   }
   function animateHasil(root) {
     $$('[data-count]', root).forEach(function (el) {
@@ -271,9 +271,23 @@
     });
     $$('circle[data-nv]', root).forEach(function (c) { setTimeout(function () { c.style.strokeDashoffset = 263.9 * (1 - (+c.dataset.nv) / 100); }, 80); });
   }
+  var KIRIM = (window.FB_CONFIG && window.FB_CONFIG.kirimUrl) || '';
+  function payload() {
+    var g = grade();
+    return { waktu: new Date().toLocaleString('id-ID'), nama: st.nama || '', kelas: st.kelas || '', sekolah: st.sekolah || '', nilai: g.nilai, predikat: g.pred, skor: g.total, maks: g.max, pg: g.pg, pgk: g.pgk, uraian: g.ur, uraianBelum: g.pend,
+      butir: S.map(function (d) { if (d.k === 'pg') return pgScore(d); if (d.k === 'pgk') return pgkScore(d); return ['a', 'b', 'c'].reduce(function (s, L) { var x = urScore(d, L); return s + (x === null ? 0 : x); }, 0); }),
+      jawaban: summaryText() };
+  }
+  function kirim(manual) {
+    if (!KIRIM) return;
+    try {
+      fetch(KIRIM, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload()) })
+        .then(function () { toast('Hasil dikirim ke guru.'); }, function () { toast('Gagal mengirim. Periksa internet, lalu tekan Kirim hasil ke guru.'); });
+    } catch (e) { toast('Gagal mengirim hasil.'); }
+  }
   function finishNow() {
     st.done = true; save(); stopSpeech();
-    var g = grade();
+    var g = grade(); kirim();
     if (two) mount(); else { mount(); goto(st.cur + 1); }
     var hp = $$('.pg', book).filter(function (e) { return PAGES[+e.dataset.p].t === 'hasil'; })[0];
     if (hp) animateHasil(hp);
@@ -394,6 +408,7 @@
     else if (act === 'start') next();
     else if (act === 'speak') { if (speaking) stopSpeech(); else speakVisible(); }
     else if (act === 'copy') copyOut();
+    else if (act === 'kirim') kirim(true);
     else if (act === 'finish') {
       if (st.done) { goto(PAGES.length - (two ? 2 : 1)); return; }
       var miss = S.filter(function (d) { return !answered(d); }).length;
