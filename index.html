@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flipbook numerasi pecahan</title>
+<meta name="description" content="Flipbook soal numerasi dan literasi matematika pecahan kelas VI sekolah dasar: 18 soal bergambar, suara bacaan, dan nilai otomatis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,800;9..144,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"></div>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><small>KUIS KELAS VI · 18 SOAL</small><b>Numerasi dan Literasi Matematika</b></div>
+    <div class="prog" title="Soal yang sudah dijawab"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="94.2"/></svg><span>0/18 terjawab</span></div>
+    <div class="tools">
+      <button class="tool" id="t-auto" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Baca otomatis</span></button>
+      <button class="tool" id="t-music" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span>Musik</span></button>
+      <button class="tool" id="t-sfx" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg><span>Efek suara</span></button>
+    </div>
+  </header>
+  <main class="stage" id="stage">
+    <div class="book" id="book"></div>
+    <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  </main>
+  <nav class="track" id="track" aria-label="Daftar soal"></nav>
+</div>
+<div id="toast" hidden style="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#ffd166;color:#17344f;font-weight:700;padding:10px 18px;border-radius:20px;z-index:99;font-size:14px"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
